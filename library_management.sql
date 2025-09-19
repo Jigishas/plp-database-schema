@@ -1,3 +1,86 @@
+CREATE DATABASE LibraryDB;
+USE LibraryDB;
+
+CREATE TABLE Authors (
+    author_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(255) NOT NULL,
+    bio TEXT,
+    birth_date DATE,
+    UNIQUE(name)
+);
+
+CREATE TABLE Publishers (
+    publisher_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(255) NOT NULL,
+    address TEXT,
+    phone VARCHAR(20),
+    email VARCHAR(255),
+    UNIQUE(name)
+);
+
+-- Categories table
+CREATE TABLE Categories (
+    category_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    UNIQUE(name)
+);
+
+-- Books table
+CREATE TABLE Books (
+    book_id INT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(255) NOT NULL,
+    isbn VARCHAR(20) NOT NULL UNIQUE,
+    publication_year INT,
+    publisher_id INT,
+    description TEXT,
+    total_copies INT NOT NULL DEFAULT 1,
+    available_copies INT NOT NULL DEFAULT 1,
+    FOREIGN KEY (publisher_id) REFERENCES Publishers(publisher_id) ON DELETE SET NULL
+);
+
+-- Book_Authors junction table (Many-to-Many: Books to Authors)
+CREATE TABLE Book_Authors (
+    book_id INT,
+    author_id INT,
+    PRIMARY KEY (book_id, author_id),
+    FOREIGN KEY (book_id) REFERENCES Books(book_id) ON DELETE CASCADE,
+    FOREIGN KEY (author_id) REFERENCES Authors(author_id) ON DELETE CASCADE
+);
+
+-- Book_Categories junction table (Many-to-Many: Books to Categories)
+CREATE TABLE Book_Categories (
+    book_id INT,
+    category_id INT,
+    PRIMARY KEY (book_id, category_id),
+    FOREIGN KEY (book_id) REFERENCES Books(book_id) ON DELETE CASCADE,
+    FOREIGN KEY (category_id) REFERENCES Categories(category_id) ON DELETE CASCADE
+);
+
+-- Borrowers table
+CREATE TABLE Borrowers (
+    borrower_id INT PRIMARY KEY AUTO_INCREMENT,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    phone VARCHAR(20),
+    address TEXT,
+    membership_date DATE NOT NULL 
+);
+
+-- Loans table
+CREATE TABLE Loans (
+    loan_id INT PRIMARY KEY AUTO_INCREMENT,
+    book_id INT NOT NULL,
+    borrower_id INT NOT NULL,
+    loan_date DATE NOT NULL  ,
+    due_date DATE NOT NULL,
+    return_date DATE,
+    FOREIGN KEY (book_id) REFERENCES Books(book_id) ON DELETE CASCADE,
+    FOREIGN KEY (borrower_id) REFERENCES Borrowers(borrower_id) ON DELETE CASCADE,
+    CHECK (due_date >= loan_date),
+    CHECK (return_date IS NULL OR return_date >= loan_date)
+);
 INSERT INTO Authors (name, bio, birth_date) VALUES
 ('Jane Austen', 'English novelist known for her six major novels which interpret, critique and comment upon the British landed gentry at the end of the 18th century.', '1775-12-16'),
 ('Mark Twain', 'American writer, humorist, entrepreneur, publisher, and lecturer. He was lauded as the "greatest humorist the United States has produced".', '1835-11-30'),
@@ -20,7 +103,7 @@ INSERT INTO Authors (name, bio, birth_date) VALUES
 ('Yuval Noah Harari', 'Israeli public intellectual, historian and a professor in the Department of History at the Hebrew University of Jerusalem. He is the author of the international bestsellers Sapiens: A Brief History of Humankind, Homo Deus: A Brief History of Tomorrow, and 21 Lessons for the 21st Century.', '1976-02-24'),
 ('Michelle Obama', 'American lawyer, author, and former First Lady of the United States. She is a proponent of education and the arts, particularly for underserved communities.', '1964-01-17');
 
--- Insert Publishers (at least 20)
+-- Insert Publishers 
 INSERT INTO Publishers (name, address, phone, email) VALUES
 ('Penguin Random House', '1745 Broadway, New York, NY 10019', '+1-212-782-9000', 'info@penguinrandomhouse.com'),
 ('HarperCollins', '195 Broadway, New York, NY 10007', '+1-212-207-7000', 'webmaster@harpercollins.com'),
@@ -43,7 +126,7 @@ INSERT INTO Publishers (name, address, phone, email) VALUES
 ('Alfred A. Knopf', '1745 Broadway, New York, NY 10019', '+1-212-782-9000', 'info@knopf.com'),
 ('Farrar, Straus and Giroux', '120 Broadway, New York, NY 10271', '+1-646-307-5151', 'info@fsg.com');
 
--- Insert Categories (at least 20)
+-- Insert Categories 
 INSERT INTO Categories (name, description) VALUES
 ('Fiction', 'Literary works invented by the imagination, such as novels or short stories.'),
 ('Non-Fiction', 'Factual content dealing with information, events, or real people.'),
@@ -66,7 +149,7 @@ INSERT INTO Categories (name, description) VALUES
 ('Music', 'Books about musical theory, history, and performance.'),
 ('Sports', 'Books about athletic activities and games.');
 
--- Insert Books (at least 20)
+-- Insert Books 
 INSERT INTO Books (title, isbn, publication_year, publisher_id, description, total_copies, available_copies) VALUES
 ('Pride and Prejudice', '978-0141439518', 1813, 1, 'A romantic novel of manners.', 5, 5),
 ('The Adventures of Huckleberry Finn', '978-0142437179', 1884, 1, 'A novel about a boy\'s journey down the Mississippi River.', 3, 3),
@@ -100,7 +183,7 @@ INSERT INTO Book_Categories (book_id, category_id) VALUES
 (7, 1), (8, 1), (9, 1), (9, 4), (10, 1), (10, 6), (11, 1), (12, 1), (13, 1), (13, 6),
 (14, 1), (14, 5), (15, 1), (16, 1), (17, 1), (18, 1), (18, 4), (19, 2), (19, 9), (20, 2), (20, 7);
 
--- Insert Borrowers (at least 20)
+-- Insert Borrowers 
 INSERT INTO Borrowers (first_name, last_name, email, phone, address, membership_date) VALUES
 ('John', 'Doe', 'john.doe@example.com', '+1-555-0101', '123 Main St, Anytown, USA', '2020-01-15'),
 ('Jane', 'Smith', 'jane.smith@example.com', '+1-555-0102', '456 Oak Ave, Somewhere, USA', '2020-02-20'),
@@ -123,7 +206,7 @@ INSERT INTO Borrowers (first_name, last_name, email, phone, address, membership_
 ('Andrew', 'Moore', 'andrew.moore@example.com', '+1-555-0119', '802 Palm St, Zone, USA', '2021-07-12'),
 ('Melissa', 'Jackson', 'melissa.jackson@example.com', '+1-555-0120', '913 Cypress Ave, Sector, USA', '2021-08-23');
 
--- Insert Loans (at least 20, based on existing books and borrowers)
+-- Insert Loans 
 INSERT INTO Loans (book_id, borrower_id, loan_date, due_date, return_date) VALUES
 (1, 1, '2023-01-01', '2023-01-15', '2023-01-10'),
 (2, 2, '2023-01-02', '2023-01-16', NULL),
